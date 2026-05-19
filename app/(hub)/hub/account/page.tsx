@@ -1,6 +1,6 @@
 import { auth, signOut } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { VEYRA_SCOUT_PRICING } from "@/data/pricing";
+import { PLATFORM_PRICING, PLAN_CREDITS } from "@/data/config";
 import Link from "next/link";
 
 const PLAN_LABEL: Record<string, string> = {
@@ -23,8 +23,9 @@ export default async function AccountPage() {
   if (!user) return null;
 
   const planKey = user.plan as keyof typeof PLAN_COLOR;
-  const currentPlan = VEYRA_SCOUT_PRICING.find((t) => t.id === user.plan.toLowerCase());
+  const currentPlan = PLATFORM_PRICING.find((t) => t.id === user.plan);
   const planColorClass = PLAN_COLOR[planKey] ?? PLAN_COLOR.FREE;
+  const maxCredits = PLAN_CREDITS[user.plan as keyof typeof PLAN_CREDITS] ?? 2;
 
   const initials = (user.name ?? user.email ?? "?")
     .split(" ")
@@ -111,7 +112,7 @@ export default async function AccountPage() {
                 <div
                   className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-violet-500 transition-all"
                   style={{
-                    width: `${Math.min(100, (user.credits / (currentPlan?.credits ?? 2)) * 100)}%`,
+                    width: `${Math.min(100, (user.credits / maxCredits) * 100)}%`,
                   }}
                 />
               </div>
